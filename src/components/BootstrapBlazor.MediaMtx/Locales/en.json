@@ -1,5 +1,5 @@
 {
-  "BootstrapBlazor.Components.HikVisionWebRtc": {
+  "BootstrapBlazor.Components.MediaMtxPlayer": {
     "OptionsMissingText": "Camera configuration is missing. Unable to initialize the player.",
     "InitializingText": "Preparing preview, please wait ...",
     "MediaMtxToolMissingText": "The MediaMTX backend tool is missing. Contact an administrator to deploy it.",

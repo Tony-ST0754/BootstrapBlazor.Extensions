@@ -10,24 +10,24 @@ using System.Web;
 namespace BootstrapBlazor.Components;
 
 /// <summary>
-/// <para lang="zh">通过 MediaMTX 播放页面以 WebRTC 方式实时预览海康威视摄像机</para>
-/// <para lang="en">Displays a live WebRTC preview from a Hikvision camera using the MediaMTX player page</para>
-/// <para><version>11.0.2</version></para>
+/// <para lang="zh">通过 MediaMTX 播放页面以 WebRTC 方式实时预览 RTSP 或 RTSPS 摄像机。</para>
+/// <para lang="en">Displays a live WebRTC preview of an RTSP or RTSPS camera using the MediaMTX player page.</para>
+/// <para><version>11.0.6</version></para>
 /// </summary>
-public partial class HikVisionWebRtc : IDisposable
+public partial class MediaMtxPlayer : IDisposable
 {
     /// <summary>
     /// <para lang="zh">获得/设置摄像头配置。首次交互渲染时调用 IMediaMtxService 启动网关并登记摄像头，成功后显示播放器。需在服务端注册 AddMediaMtxService 并提前部署 MediaMTX 工具；组件不负责下载工具。首次渲染后更改配置不会重新登记。</para>
     /// <para lang="en">Gets or sets the camera options. On the first interactive render, calls IMediaMtxService to start the gateway and register the camera before displaying the player. Requires AddMediaMtxService on the server and pre-deployed MediaMTX tools; the component does not download tools. Changing the options after the first render does not re-register the camera.</para>
-    /// <para><version>11.0.3</version></para>
+    /// <para><version>11.0.6</version></para>
     /// </summary>
     [Parameter]
     public MediaMtxCameraOptions? Options { get; set; }
 
     /// <summary>
-    /// <para lang="zh">获得/设置 播放器的无障碍标题</para>
-    /// <para lang="en">Gets or sets the accessible title of the player</para>
-    /// <para><version>11.0.2</version></para>
+    /// <para lang="zh">获得/设置播放器的无障碍标题。</para>
+    /// <para lang="en">Gets or sets the accessible title of the player.</para>
+    /// <para><version>11.0.6</version></para>
     /// </summary>
     [Parameter]
     public string Title { get; set; } = "WebRTC";
@@ -35,16 +35,16 @@ public partial class HikVisionWebRtc : IDisposable
     /// <summary>
     /// <para lang="zh">获得/设置静音选项，默认值为 true，此时保留原播放地址，不覆盖已有的 muted 参数。设为 false 时写入 muted=false，有声自动播放仍受浏览器策略限制。</para>
     /// <para lang="en">Gets or sets the mute option. Defaults to true, preserving the original player URL and any existing muted parameter. Set to false to write muted=false; audible autoplay remains subject to browser policies.</para>
-    /// <para><version>11.0.2</version></para>
+    /// <para><version>11.0.6</version></para>
     /// </summary>
     [Parameter]
     public bool IsMuted { get; set; } = true;
 
     [Inject, NotNull]
-    private IStringLocalizer<HikVisionWebRtc>? Localizer { get; set; }
+    private IStringLocalizer<MediaMtxPlayer>? Localizer { get; set; }
 
     [Inject, NotNull]
-    private ILogger<HikVisionWebRtc>? Log { get; set; }
+    private ILogger<MediaMtxPlayer>? Log { get; set; }
 
     [Inject, NotNull]
     private IMediaMtxService? MediaMtxService { get; set; }
@@ -110,7 +110,6 @@ public partial class HikVisionWebRtc : IDisposable
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // cancellation requested, do not log as an error
         }
         catch (MediaMtxToolNotFoundException ex)
         {
@@ -141,7 +140,6 @@ public partial class HikVisionWebRtc : IDisposable
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // cancellation requested, do not log as an error
         }
         catch (Exception ex)
         {
@@ -152,7 +150,7 @@ public partial class HikVisionWebRtc : IDisposable
 
     private Uri? GetPlayerUrl()
     {
-        if (!Uri.TryCreate(Options?.PlayUrl ?? _registeredUrl, UriKind.Absolute, out var url) ||
+        if (!Uri.TryCreate(_registeredUrl, UriKind.Absolute, out var url) ||
             url.Scheme is not ("http" or "https") || url.UserInfo.Length != 0)
         {
             return null;
